@@ -7,6 +7,8 @@ import type { AuthOuathResult, Hooks } from "@opencode-ai/plugin"
 import { NamedError } from "@opencode-ai/util/error"
 import { Auth } from "@/auth"
 
+import { ProviderID } from "./id"
+
 export namespace ProviderAuth {
   const state = Instance.state(async () => {
     const methods = pipe(
@@ -53,7 +55,7 @@ export namespace ProviderAuth {
 
   export const authorize = fn(
     z.object({
-      providerID: z.string().refine((id) => id !== "opencode", "OpenCode Zen has been removed."),
+      providerID: ProviderID.schema,
       method: z.number(),
     }),
     async (input): Promise<Authorization | undefined> => {
@@ -73,7 +75,7 @@ export namespace ProviderAuth {
 
   export const callback = fn(
     z.object({
-      providerID: z.string().refine((id) => id !== "opencode", "OpenCode Zen has been removed."),
+      providerID: ProviderID.schema,
       method: z.number(),
       code: z.string().optional(),
     }),
@@ -119,7 +121,7 @@ export namespace ProviderAuth {
 
   export const api = fn(
     z.object({
-      providerID: z.string().refine((id) => id !== "opencode", "OpenCode Zen has been removed."),
+      providerID: ProviderID.schema,
       key: z.string(),
     }),
     async (input) => {

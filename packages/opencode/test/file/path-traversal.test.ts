@@ -128,7 +128,7 @@ describe("Instance.containsPath", () => {
     })
   })
 
-  test("returns true for path inside worktree but outside directory (monorepo subdirectory scenario)", async () => {
+  test("returns false for paths outside the launch directory", async () => {
     await using tmp = await tmpdir({ git: true })
     const subdir = path.join(tmp.path, "packages", "lib")
     await fs.mkdir(subdir, { recursive: true })
@@ -136,12 +136,9 @@ describe("Instance.containsPath", () => {
     await Instance.provide({
       directory: subdir,
       fn: () => {
-        // .opencode at worktree root, but we're running from packages/lib
-        expect(Instance.containsPath(path.join(tmp.path, ".opencode", "state"))).toBe(true)
-        // sibling package should also be accessible
-        expect(Instance.containsPath(path.join(tmp.path, "packages", "other", "file.ts"))).toBe(true)
-        // worktree root itself
-        expect(Instance.containsPath(tmp.path)).toBe(true)
+        expect(Instance.containsPath(path.join(tmp.path, ".opencode", "state"))).toBe(false)
+        expect(Instance.containsPath(path.join(tmp.path, "packages", "other", "file.ts"))).toBe(false)
+        expect(Instance.containsPath(tmp.path)).toBe(false)
       },
     })
   })
@@ -182,13 +179,12 @@ describe("Instance.containsPath", () => {
     })
   })
 
-  test("non-git project does not allow arbitrary paths via worktree='/'", async () => {
+  test("directory projects do not allow arbitrary paths", async () => {
     await using tmp = await tmpdir() // no git: true
 
     await Instance.provide({
       directory: tmp.path,
       fn: () => {
-        // worktree is "/" for non-git projects, but containsPath should NOT allow all paths
         expect(Instance.containsPath(path.join(tmp.path, "file.txt"))).toBe(true)
         expect(Instance.containsPath("/etc/passwd")).toBe(false)
         expect(Instance.containsPath("/tmp/other")).toBe(false)

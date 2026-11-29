@@ -270,7 +270,6 @@ export const AuthLoginCommand = cmd({
 
         const priority: Record<string, number> = {
           anthropic: 1,
-          "github-copilot": 2,
           openai: 3,
           google: 4,
           openrouter: 5,

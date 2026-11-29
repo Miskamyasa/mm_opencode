@@ -56,7 +56,7 @@ export const ProjectRoutes = lazy(() =>
       "/:projectID",
       describeRoute({
         summary: "Update project",
-        description: "Update project properties such as name, icon, and commands.",
+        description: "Update project properties such as name and icon.",
         operationId: "project.update",
         responses: {
           200: {

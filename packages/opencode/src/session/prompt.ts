@@ -5,7 +5,6 @@ import z from "zod"
 import { Identifier } from "../id/id"
 import { MessageV2 } from "./message-v2"
 import { Log } from "../util/log"
-import { SessionRevert } from "./revert"
 import { Session } from "."
 import { Agent } from "../agent/agent"
 import { Provider } from "../provider/provider"
@@ -60,6 +59,8 @@ IMPORTANT:
 
 const STRUCTURED_OUTPUT_SYSTEM_PROMPT = `IMPORTANT: The user has requested structured output. You MUST use the StructuredOutput tool to provide your final response. Do NOT respond with plain text - you MUST call the StructuredOutput tool with your answer formatted according to the schema.`
 
+import { ProviderID } from "@/provider/id"
+
 export namespace SessionPrompt {
   const log = Log.create({ service: "session.prompt" })
 
@@ -94,7 +95,7 @@ export namespace SessionPrompt {
     messageID: Identifier.schema("message").optional(),
     model: z
       .object({
-        providerID: z.string().refine((id) => id !== "opencode", "OpenCode Zen has been removed."),
+        providerID: ProviderID.schema,
         modelID: z.string(),
       })
       .optional(),
@@ -158,7 +159,6 @@ export namespace SessionPrompt {
 
   export const prompt = fn(PromptInput, async (input) => {
     const session = await Session.get(input.sessionID)
-    await SessionRevert.cleanup(session)
 
     const message = await createUserMessage(input)
     await Session.touch(input.sessionID)
@@ -1470,7 +1470,7 @@ NOTE: At any point in time through this workflow you should feel free to ask the
     agent: z.string(),
     model: z
       .object({
-        providerID: z.string().refine((id) => id !== "opencode", "OpenCode Zen has been removed."),
+        providerID: ProviderID.schema,
         modelID: z.string(),
       })
       .optional(),
@@ -1497,9 +1497,6 @@ NOTE: At any point in time through this workflow you should feel free to ask the
     })
 
     const session = await Session.get(input.sessionID)
-    if (session.revert) {
-      await SessionRevert.cleanup(session)
-    }
     const agent = await Agent.get(input.agent)
     const model = input.model ?? agent.model ?? (await lastModel(input.sessionID))
     const userMsg: MessageV2.User = {

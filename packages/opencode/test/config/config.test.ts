@@ -707,7 +707,7 @@ test("merges plugin arrays from global and local configs", async () => {
 
       // Global config with plugins
       await Bun.write(
-        path.join(dir, "opencode.json"),
+        path.join(projectDir, "opencode.json"),
         JSON.stringify({
           $schema: "https://opencode.ai/config.json",
           plugin: ["global-plugin-1", "global-plugin-2"],
@@ -783,7 +783,7 @@ test("merges instructions arrays from global and local configs", async () => {
       await fs.mkdir(opencodeDir, { recursive: true })
 
       await Bun.write(
-        path.join(dir, "opencode.json"),
+        path.join(projectDir, "opencode.json"),
         JSON.stringify({
           $schema: "https://opencode.ai/config.json",
           instructions: ["global-instructions.md", "shared-rules.md"],
@@ -822,7 +822,7 @@ test("deduplicates duplicate instructions from global and local configs", async 
       await fs.mkdir(opencodeDir, { recursive: true })
 
       await Bun.write(
-        path.join(dir, "opencode.json"),
+        path.join(projectDir, "opencode.json"),
         JSON.stringify({
           $schema: "https://opencode.ai/config.json",
           instructions: ["duplicate.md", "global-only.md"],
@@ -866,7 +866,7 @@ test("deduplicates duplicate plugins from global and local configs", async () =>
 
       // Global config with plugins
       await Bun.write(
-        path.join(dir, "opencode.json"),
+        path.join(projectDir, "opencode.json"),
         JSON.stringify({
           $schema: "https://opencode.ai/config.json",
           plugin: ["duplicate-plugin", "global-plugin-1"],
@@ -1010,7 +1010,7 @@ test("managed settings override user settings", async () => {
       await writeConfig(dir, {
         $schema: "https://opencode.ai/config.json",
         model: "user/model",
-        snapshot: true,
+        logLevel: "DEBUG",
         username: "testuser",
       })
     },
@@ -1019,7 +1019,7 @@ test("managed settings override user settings", async () => {
   await writeManagedSettings({
     $schema: "https://opencode.ai/config.json",
     model: "managed/model",
-    snapshot: false,
+    logLevel: "ERROR",
   })
 
   await Instance.provide({
@@ -1027,7 +1027,7 @@ test("managed settings override user settings", async () => {
     fn: async () => {
       const config = await Config.get()
       expect(config.model).toBe("managed/model")
-      expect(config.snapshot).toBe(false)
+      expect(config.logLevel).toBe("ERROR")
       expect(config.username).toBe("testuser")
     },
   })
@@ -1038,7 +1038,7 @@ test("managed settings override project settings", async () => {
     init: async (dir) => {
       await writeConfig(dir, {
         $schema: "https://opencode.ai/config.json",
-        snapshot: true,
+        logLevel: "DEBUG",
         disabled_providers: [],
         theme: "dark",
       })
@@ -1047,7 +1047,7 @@ test("managed settings override project settings", async () => {
 
   await writeManagedSettings({
     $schema: "https://opencode.ai/config.json",
-    snapshot: false,
+    logLevel: "ERROR",
     disabled_providers: ["openai"],
   })
 
@@ -1055,7 +1055,7 @@ test("managed settings override project settings", async () => {
     directory: tmp.path,
     fn: async () => {
       const config = await Config.get()
-      expect(config.snapshot).toBe(false)
+      expect(config.logLevel).toBe("ERROR")
       expect(config.disabled_providers).toEqual(["openai"])
       expect(config.theme).toBe("dark")
     },

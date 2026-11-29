@@ -11,7 +11,6 @@ import { LSP } from "../lsp"
 import { Format } from "../format"
 import { TuiRoutes } from "./routes/tui"
 import { Instance } from "../project/instance"
-import { Vcs } from "../project/vcs"
 import { Agent } from "../agent/agent"
 import { Skill } from "../skill/skill"
 import { Auth } from "../auth"
@@ -38,6 +37,8 @@ import { GlobalRoutes } from "./routes/global"
 // @ts-ignore This global is needed to prevent ai-sdk from logging warnings to stdout https://github.com/vercel/ai/blob/2dc67e0ef538307f21368db32d5a12345d98831b/packages/ai/src/logger/log-warnings.ts#L85
 globalThis.AI_SDK_LOG_WARNINGS = false
 
+import { ProviderID } from "@/provider/id"
+
 export namespace Server {
   const log = Log.create({ service: "server" })
 
@@ -58,7 +59,6 @@ export namespace Server {
             let status: ContentfulStatusCode
             if (err instanceof Storage.NotFoundError) status = 404
             else if (err instanceof Provider.ModelNotFoundError) status = 400
-            else if (err.name.startsWith("Worktree")) status = 400
             else status = 500
             return c.json(err.toObject(), { status })
           }
@@ -113,7 +113,7 @@ export namespace Server {
           validator("json", Auth.Info),
           async (c) => {
             const providerID = c.req.valid("param").providerID
-            if (providerID === "opencode") return c.json({ error: "OpenCode Zen has been removed." }, 400)
+            if (ProviderID.removed.has(providerID)) return c.json({ error: "This provider has been removed." }, 400)
             const info = c.req.valid("json")
             await Auth.set(providerID, info)
             return c.json(true)
@@ -251,31 +251,6 @@ export namespace Server {
               config: Global.Path.config,
               worktree: Instance.worktree,
               directory: Instance.directory,
-            })
-          },
-        )
-        .get(
-          "/vcs",
-          describeRoute({
-            summary: "Get VCS info",
-            description:
-              "Retrieve version control system (VCS) information for the current project, such as git branch.",
-            operationId: "vcs.get",
-            responses: {
-              200: {
-                description: "VCS info",
-                content: {
-                  "application/json": {
-                    schema: resolver(Vcs.Info),
-                  },
-                },
-              },
-            },
-          }),
-          async (c) => {
-            const branch = await Vcs.branch()
-            return c.json({
-              branch,
             })
           },
         )

@@ -70,33 +70,19 @@ const AgentCreateCommand = cmd({
           prompts.intro("Create agent")
         }
 
-        const project = Instance.project
-
         // Determine scope/path
         let targetPath: string
         if (cliPath) {
           targetPath = path.join(cliPath, "agent")
         } else {
-          let scope: "global" | "project" = "global"
-          if (project.vcs === "git") {
-            const scopeResult = await prompts.select({
-              message: "Location",
-              options: [
-                {
-                  label: "Current project",
-                  value: "project" as const,
-                  hint: Instance.worktree,
-                },
-                {
-                  label: "Global",
-                  value: "global" as const,
-                  hint: Global.Path.config,
-                },
-              ],
-            })
-            if (prompts.isCancel(scopeResult)) throw new UI.CancelledError()
-            scope = scopeResult
-          }
+          const scope = await prompts.select({
+            message: "Location",
+            options: [
+              { label: "Current project", value: "project" as const, hint: Instance.directory },
+              { label: "Global", value: "global" as const, hint: Global.Path.config },
+            ],
+          })
+          if (prompts.isCancel(scope)) throw new UI.CancelledError()
           targetPath = path.join(
             scope === "global" ? Global.Path.config : path.join(Instance.worktree, ".opencode"),
             "agent",

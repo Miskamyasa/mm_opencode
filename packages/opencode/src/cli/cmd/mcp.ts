@@ -426,35 +426,20 @@ export const McpAddCommand = cmd({
         UI.empty()
         prompts.intro("Add MCP server")
 
-        const project = Instance.project
-
         // Resolve config paths eagerly for hints
         const [projectConfigPath, globalConfigPath] = await Promise.all([
           resolveConfigPath(Instance.worktree),
           resolveConfigPath(Global.Path.config, true),
         ])
 
-        // Determine scope
-        let configPath = globalConfigPath
-        if (project.vcs === "git") {
-          const scopeResult = await prompts.select({
-            message: "Location",
-            options: [
-              {
-                label: "Current project",
-                value: projectConfigPath,
-                hint: projectConfigPath,
-              },
-              {
-                label: "Global",
-                value: globalConfigPath,
-                hint: globalConfigPath,
-              },
-            ],
-          })
-          if (prompts.isCancel(scopeResult)) throw new UI.CancelledError()
-          configPath = scopeResult
-        }
+        const configPath = await prompts.select({
+          message: "Location",
+          options: [
+            { label: "Current project", value: projectConfigPath, hint: projectConfigPath },
+            { label: "Global", value: globalConfigPath, hint: globalConfigPath },
+          ],
+        })
+        if (prompts.isCancel(configPath)) throw new UI.CancelledError()
 
         const name = await prompts.text({
           message: "Enter MCP server name",

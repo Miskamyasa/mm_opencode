@@ -49,7 +49,7 @@ describe("local runtime", () => {
     })
   })
 
-  test("Zen summarization rejects before changing messages or revert state", async () => {
+  test("Zen summarization rejects before changing messages", async () => {
     await using tmp = await tmpdir()
     await Instance.provide({
       directory: tmp.path,
@@ -70,10 +70,7 @@ describe("local runtime", () => {
           type: "text",
           text: "Keep this message",
         })
-        for (const revert of [undefined, { messageID: message.id }]) {
-          await Session.update(session.id, (draft) => {
-            draft.revert = revert
-          })
+        {
           const before = await Session.get(session.id)
           const messages = await Session.messages({ sessionID: session.id })
           const response = await Server.App().request(`/session/${session.id}/summarize`, {

@@ -67,19 +67,6 @@ test("inline configuration reports removed fields and Zen selections", async () 
   }
 }, 30000)
 
-test("TUI reports startup errors and exits without waiting for keyboard input", async () => {
-  await using tmp = await tmpdir()
-  const child = cli(tmp.path, [], { share: "disabled" })
-  const [output, error, code] = await Promise.all([
-    new Response(child.stdout).text(),
-    new Response(child.stderr).text(),
-    child.exited,
-  ])
-  expect(code).toBe(1)
-  expect(output + error).toContain("Configuration is invalid at OPENCODE_CONFIG_CONTENT")
-  expect(output + error).toContain("Starting OpenCode")
-}, 15000)
-
 test("run completes through the internal API and exports a local session", async () => {
   await using tmp = await tmpdir()
   using server = Bun.serve({

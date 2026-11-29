@@ -10,6 +10,8 @@ import { lazy } from "@/util/lazy"
 // Falls back to undefined in dev mode when snapshot doesn't exist
 /* @ts-ignore */
 
+import { ProviderID } from "./id"
+
 export namespace ModelsDev {
   const log = Log.create({ service: "models.dev" })
   const filepath = path.join(Global.Path.cache, "models.json")
@@ -100,7 +102,9 @@ export namespace ModelsDev {
 
   export async function get() {
     const result = await Data()
-    return Object.fromEntries(Object.entries(result as Record<string, Provider>).filter(([id]) => id !== "opencode"))
+    return Object.fromEntries(
+      Object.entries(result as Record<string, Provider>).filter(([id]) => !ProviderID.removed.has(id)),
+    )
   }
 
   export async function refresh() {

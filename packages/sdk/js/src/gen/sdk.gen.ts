@@ -33,8 +33,6 @@ import type {
   FileListResponses,
   FileReadData,
   FileReadResponses,
-  FileStatusData,
-  FileStatusResponses,
   FindFilesData,
   FindFilesResponses,
   FindSymbolsData,
@@ -152,8 +150,6 @@ import type {
   SessionDeleteData,
   SessionDeleteErrors,
   SessionDeleteResponses,
-  SessionDiffData,
-  SessionDiffResponses,
   SessionForkData,
   SessionForkResponses,
   SessionGetData,
@@ -176,9 +172,6 @@ import type {
   SessionPromptData,
   SessionPromptErrors,
   SessionPromptResponses,
-  SessionRevertData,
-  SessionRevertErrors,
-  SessionRevertResponses,
   SessionShellData,
   SessionShellErrors,
   SessionShellResponses,
@@ -191,9 +184,6 @@ import type {
   SessionTodoData,
   SessionTodoErrors,
   SessionTodoResponses,
-  SessionUnrevertData,
-  SessionUnrevertErrors,
-  SessionUnrevertResponses,
   SessionUpdateData,
   SessionUpdateErrors,
   SessionUpdateResponses,
@@ -233,19 +223,6 @@ import type {
   TuiShowToastResponses,
   TuiSubmitPromptData,
   TuiSubmitPromptResponses,
-  VcsGetData,
-  VcsGetResponses,
-  WorktreeCreateData,
-  WorktreeCreateErrors,
-  WorktreeCreateResponses,
-  WorktreeListData,
-  WorktreeListResponses,
-  WorktreeRemoveData,
-  WorktreeRemoveErrors,
-  WorktreeRemoveResponses,
-  WorktreeResetData,
-  WorktreeResetErrors,
-  WorktreeResetResponses,
 } from "./types.gen.js"
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<
@@ -422,7 +399,7 @@ export class Project extends HeyApiClient {
   /**
    * Update project
    *
-   * Update project properties such as name, icon, and commands.
+   * Update project properties such as name and icon.
    */
   public update<ThrowOnError extends boolean = false>(options: Options<ProjectUpdateData, ThrowOnError>) {
     return (options.client ?? this.client).patch<ProjectUpdateResponses, ProjectUpdateErrors, ThrowOnError>({
@@ -579,68 +556,6 @@ export class Tool extends HeyApiClient {
     return (options.client ?? this.client).get<ToolListResponses, ToolListErrors, ThrowOnError>({
       url: "/experimental/tool",
       ...options,
-    })
-  }
-}
-
-export class Worktree extends HeyApiClient {
-  /**
-   * Remove worktree
-   *
-   * Remove a git worktree and delete its branch.
-   */
-  public remove<ThrowOnError extends boolean = false>(options?: Options<WorktreeRemoveData, ThrowOnError>) {
-    return (options?.client ?? this.client).delete<WorktreeRemoveResponses, WorktreeRemoveErrors, ThrowOnError>({
-      url: "/experimental/worktree",
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...options?.headers,
-      },
-    })
-  }
-
-  /**
-   * List worktrees
-   *
-   * List all sandbox worktrees for the current project.
-   */
-  public list<ThrowOnError extends boolean = false>(options?: Options<WorktreeListData, ThrowOnError>) {
-    return (options?.client ?? this.client).get<WorktreeListResponses, unknown, ThrowOnError>({
-      url: "/experimental/worktree",
-      ...options,
-    })
-  }
-
-  /**
-   * Create worktree
-   *
-   * Create a new git worktree for the current project and run any configured startup scripts.
-   */
-  public create<ThrowOnError extends boolean = false>(options?: Options<WorktreeCreateData, ThrowOnError>) {
-    return (options?.client ?? this.client).post<WorktreeCreateResponses, WorktreeCreateErrors, ThrowOnError>({
-      url: "/experimental/worktree",
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...options?.headers,
-      },
-    })
-  }
-
-  /**
-   * Reset worktree
-   *
-   * Reset a worktree branch to the primary default branch.
-   */
-  public reset<ThrowOnError extends boolean = false>(options?: Options<WorktreeResetData, ThrowOnError>) {
-    return (options?.client ?? this.client).post<WorktreeResetResponses, WorktreeResetErrors, ThrowOnError>({
-      url: "/experimental/worktree/reset",
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...options?.headers,
-      },
     })
   }
 }
@@ -816,18 +731,6 @@ export class Session extends HeyApiClient {
   }
 
   /**
-   * Get message diff
-   *
-   * Get the file changes (diff) that resulted from a specific user message in the session.
-   */
-  public diff<ThrowOnError extends boolean = false>(options: Options<SessionDiffData, ThrowOnError>) {
-    return (options.client ?? this.client).get<SessionDiffResponses, unknown, ThrowOnError>({
-      url: "/session/{sessionID}/diff",
-      ...options,
-    })
-  }
-
-  /**
    * Summarize session
    *
    * Generate a concise summary of the session using AI compaction to preserve key information.
@@ -928,34 +831,6 @@ export class Session extends HeyApiClient {
         "Content-Type": "application/json",
         ...options.headers,
       },
-    })
-  }
-
-  /**
-   * Revert message
-   *
-   * Revert a specific message in a session, undoing its effects and restoring the previous state.
-   */
-  public revert<ThrowOnError extends boolean = false>(options: Options<SessionRevertData, ThrowOnError>) {
-    return (options.client ?? this.client).post<SessionRevertResponses, SessionRevertErrors, ThrowOnError>({
-      url: "/session/{sessionID}/revert",
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...options.headers,
-      },
-    })
-  }
-
-  /**
-   * Restore reverted messages
-   *
-   * Restore all previously reverted messages in a session.
-   */
-  public unrevert<ThrowOnError extends boolean = false>(options: Options<SessionUnrevertData, ThrowOnError>) {
-    return (options.client ?? this.client).post<SessionUnrevertResponses, SessionUnrevertErrors, ThrowOnError>({
-      url: "/session/{sessionID}/unrevert",
-      ...options,
     })
   }
 }
@@ -1202,18 +1077,6 @@ export class File extends HeyApiClient {
   public read<ThrowOnError extends boolean = false>(options: Options<FileReadData, ThrowOnError>) {
     return (options.client ?? this.client).get<FileReadResponses, unknown, ThrowOnError>({
       url: "/file/content",
-      ...options,
-    })
-  }
-
-  /**
-   * Get file status
-   *
-   * Get the git status of all files in the project.
-   */
-  public status<ThrowOnError extends boolean = false>(options?: Options<FileStatusData, ThrowOnError>) {
-    return (options?.client ?? this.client).get<FileStatusResponses, unknown, ThrowOnError>({
-      url: "/file/status",
       ...options,
     })
   }
@@ -1539,17 +1402,6 @@ export class Path extends HeyApiClient {
   }
 }
 
-export class Vcs extends HeyApiClient {
-  /**
-   * Get VCS info
-   *
-   * Retrieve version control system (VCS) information for the current project, such as git branch.
-   */
-  public get<ThrowOnError extends boolean = false>(options?: Options<VcsGetData, ThrowOnError>) {
-    return (options?.client ?? this.client).get<VcsGetResponses, unknown, ThrowOnError>({ url: "/vcs", ...options })
-  }
-}
-
 export class Command extends HeyApiClient {
   /**
    * List commands
@@ -1683,11 +1535,6 @@ export class OpencodeClient extends HeyApiClient {
     return (this._tool ??= new Tool({ client: this.client }))
   }
 
-  private _worktree?: Worktree
-  get worktree(): Worktree {
-    return (this._worktree ??= new Worktree({ client: this.client }))
-  }
-
   private _experimental?: Experimental
   get experimental(): Experimental {
     return (this._experimental ??= new Experimental({ client: this.client }))
@@ -1746,11 +1593,6 @@ export class OpencodeClient extends HeyApiClient {
   private _path?: Path
   get path(): Path {
     return (this._path ??= new Path({ client: this.client }))
-  }
-
-  private _vcs?: Vcs
-  get vcs(): Vcs {
-    return (this._vcs ??= new Vcs({ client: this.client }))
   }
 
   private _command?: Command

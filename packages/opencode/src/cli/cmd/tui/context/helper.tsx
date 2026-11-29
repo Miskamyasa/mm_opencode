@@ -11,7 +11,11 @@ export function createSimpleContext<T, Props extends Record<string, any>>(input:
       const init = input.init(props)
       return (
         <Show
-          when={!(typeof init === "object" && init !== null && "ready" in init) || init.ready === undefined || init.ready === true}
+          when={
+            !(typeof init === "object" && init !== null && "ready" in init) ||
+            init.ready === undefined ||
+            init.ready === true
+          }
           fallback={<text>Loading {input.name.toLowerCase()}…</text>}
         >
           <ctx.Provider value={init}>{props.children}</ctx.Provider>

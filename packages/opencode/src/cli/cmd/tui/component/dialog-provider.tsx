@@ -16,7 +16,6 @@ import { useToast } from "../ui/toast"
 
 const PROVIDER_PRIORITY: Record<string, number> = {
   anthropic: 1,
-  "github-copilot": 2,
   openai: 3,
   google: 4,
 }

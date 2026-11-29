@@ -32,10 +32,15 @@ import { PackageRegistry } from "@/bun/registry"
 import { proxied } from "@/util/proxied"
 import { iife } from "@/util/iife"
 
+import { ProviderID } from "@/provider/id"
+
 export namespace Config {
   const ModelId = z
     .string()
-    .refine((id) => !id.startsWith("opencode/"), "OpenCode Zen has been removed. Select another provider.")
+    .refine(
+      (id) => !ProviderID.removed.has(id.split("/")[0]),
+      "This provider has been removed. Select another provider.",
+    )
     .meta({ $ref: "https://models.dev/model-schema.json#/$defs/Model" })
 
   const log = Log.create({ service: "config" })
@@ -802,8 +807,6 @@ export namespace Config {
       messages_previous: z.string().optional().default("none").describe("Navigate to previous message"),
       messages_last_user: z.string().optional().default("none").describe("Navigate to last user message"),
       messages_copy: z.string().optional().default("<leader>y").describe("Copy message"),
-      messages_undo: z.string().optional().default("<leader>u").describe("Undo message"),
-      messages_redo: z.string().optional().default("<leader>r").describe("Redo message"),
       messages_toggle_conceal: z
         .string()
         .optional()
@@ -959,9 +962,9 @@ export namespace Config {
         .optional(),
       options: z
         .object({
+          enterpriseUrl: z.never().optional().describe("Copilot Enterprise support has been removed."),
           apiKey: z.string().optional(),
           baseURL: z.string().optional(),
-          enterpriseUrl: z.string().optional().describe("GitHub Enterprise URL for copilot authentication"),
           setCacheKey: z.boolean().optional().describe("Enable promptCacheKey for this provider (default false)"),
           timeout: z
             .union([
@@ -1005,11 +1008,20 @@ export namespace Config {
           ignore: z.array(z.string()).optional(),
         })
         .optional(),
-      plugin: z.string().array().optional(),
-      snapshot: z.boolean().optional(),
-      disabled_providers: z.array(z.string()).optional().describe("Disable providers that are loaded automatically"),
+      plugin: z
+        .string()
+        .refine(
+          (name) => !name.includes("opencode-copilot-auth") && !name.includes("opencode-gitlab-auth"),
+          "This authentication plugin has been removed.",
+        )
+        .array()
+        .optional(),
+      disabled_providers: z
+        .array(ProviderID.schema)
+        .optional()
+        .describe("Disable providers that are loaded automatically"),
       enabled_providers: z
-        .array(z.string())
+        .array(ProviderID.schema)
         .optional()
         .describe("When set, ONLY these providers will be enabled. All other providers will be ignored"),
       model: ModelId.describe("Model to use in the format of provider/model, eg anthropic/claude-2").optional(),
@@ -1051,10 +1063,7 @@ export namespace Config {
         .optional()
         .describe("Agent configuration, see https://opencode.ai/docs/agents"),
       provider: z
-        .record(
-          z.string().refine((id) => id !== "opencode", "OpenCode Zen has been removed."),
-          Provider,
-        )
+        .record(ProviderID.schema, Provider)
         .optional()
         .describe("Custom provider configurations and model overrides"),
       mcp: z
