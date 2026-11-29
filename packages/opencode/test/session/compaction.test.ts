@@ -372,52 +372,29 @@ describe("session.getUsage", () => {
     expect(result.cost).toBe(3 + 1.5)
   })
 
-  test.each(["@ai-sdk/anthropic", "@ai-sdk/amazon-bedrock", "@ai-sdk/google-vertex/anthropic"])(
-    "computes total from components for %s models",
-    (npm) => {
-      const model = createModel({ context: 100_000, output: 32_000, npm })
-      const usage = {
-        inputTokens: 1000,
-        outputTokens: 500,
-        // These providers typically report total as input + output only,
-        // excluding cache read/write.
-        totalTokens: 1500,
-        cachedInputTokens: 200,
-      }
-      if (npm === "@ai-sdk/amazon-bedrock") {
-        const result = Session.getUsage({
-          model,
-          usage,
-          metadata: {
-            bedrock: {
-              usage: {
-                cacheWriteInputTokens: 300,
-              },
-            },
-          },
-        })
+  test("computes total from components for anthropic models", () => {
+    const model = createModel({ context: 100_000, output: 32_000, npm: "@ai-sdk/anthropic" })
+    const usage = {
+      inputTokens: 1000,
+      outputTokens: 500,
+      // Anthropic reports total as input + output only, excluding cache read/write.
+      totalTokens: 1500,
+      cachedInputTokens: 200,
+    }
 
-        expect(result.tokens.input).toBe(1000)
-        expect(result.tokens.cache.read).toBe(200)
-        expect(result.tokens.cache.write).toBe(300)
-        expect(result.tokens.total).toBe(2000)
-        return
-      }
-
-      const result = Session.getUsage({
-        model,
-        usage,
-        metadata: {
-          anthropic: {
-            cacheCreationInputTokens: 300,
-          },
+    const result = Session.getUsage({
+      model,
+      usage,
+      metadata: {
+        anthropic: {
+          cacheCreationInputTokens: 300,
         },
-      })
+      },
+    })
 
-      expect(result.tokens.input).toBe(1000)
-      expect(result.tokens.cache.read).toBe(200)
-      expect(result.tokens.cache.write).toBe(300)
-      expect(result.tokens.total).toBe(2000)
-    },
-  )
+    expect(result.tokens.input).toBe(1000)
+    expect(result.tokens.cache.read).toBe(200)
+    expect(result.tokens.cache.write).toBe(300)
+    expect(result.tokens.total).toBe(2000)
+  })
 })

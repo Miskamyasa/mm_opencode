@@ -172,45 +172,55 @@ export const AuthListCommand = cmd({
   aliases: ["ls"],
   describe: "list providers",
   async handler() {
-    UI.empty()
-    const authPath = path.join(Global.Path.data, "auth.json")
-    const homedir = os.homedir()
-    const displayPath = authPath.startsWith(homedir) ? authPath.replace(homedir, "~") : authPath
-    prompts.intro(`Credentials ${UI.Style.TEXT_DIM}${displayPath}`)
-    const results = Object.entries(await Auth.all())
-    const database = await ModelsDev.get()
+    await Instance.provide({
+      directory: process.cwd(),
+      async fn() {
+        UI.empty()
+        const authPath = path.join(Global.Path.data, "auth.json")
+        const homedir = os.homedir()
+        const displayPath = authPath.startsWith(homedir) ? authPath.replace(homedir, "~") : authPath
+        prompts.intro(`Credentials ${UI.Style.TEXT_DIM}${displayPath}`)
+        const results = Object.entries(await Auth.all())
+        const config = await Config.get()
+        const database = await ModelsDev.get(Object.keys(config.provider ?? {}))
 
-    for (const [providerID, result] of results) {
-      const name = database[providerID]?.name || providerID
-      prompts.log.info(`${name} ${UI.Style.TEXT_DIM}${result.type}`)
-    }
+        for (const [providerID, result] of results) {
+          const name = database[providerID]?.name || providerID
+          prompts.log.info(`${name} ${UI.Style.TEXT_DIM}${result.type}`)
+        }
 
-    prompts.outro(`${results.length} credentials`)
+        prompts.outro(`${results.length} credentials`)
 
-    // Environment variables section
-    const activeEnvVars: Array<{ provider: string; envVar: string }> = []
-
-    for (const [providerID, provider] of Object.entries(database)) {
-      for (const envVar of provider.env) {
-        if (process.env[envVar]) {
-          activeEnvVars.push({
-            provider: provider.name || providerID,
-            envVar,
+        // Environment variables section
+        const providers = new Map<string, { name: string; env: string[] }>(
+          Object.entries(database).map(([id, provider]) => [id, { name: provider.name, env: provider.env }]),
+        )
+        for (const [id, provider] of Object.entries(config.provider ?? {})) {
+          const existing = providers.get(id)
+          providers.set(id, {
+            name: provider.name ?? existing?.name ?? id,
+            env: provider.env ?? existing?.env ?? [],
           })
         }
-      }
-    }
 
-    if (activeEnvVars.length > 0) {
-      UI.empty()
-      prompts.intro("Environment")
+        const activeEnvVars = [...providers].flatMap(([providerID, provider]) =>
+          provider.env
+            .filter((envVar) => process.env[envVar])
+            .map((envVar) => ({ provider: provider.name || providerID, envVar })),
+        )
 
-      for (const { provider, envVar } of activeEnvVars) {
-        prompts.log.info(`${provider} ${UI.Style.TEXT_DIM}${envVar}`)
-      }
+        if (activeEnvVars.length > 0) {
+          UI.empty()
+          prompts.intro("Environment")
 
-      prompts.outro(`${activeEnvVars.length} environment variable` + (activeEnvVars.length === 1 ? "" : "s"))
-    }
+          for (const { provider, envVar } of activeEnvVars) {
+            prompts.log.info(`${provider} ${UI.Style.TEXT_DIM}${envVar}`)
+          }
+
+          prompts.outro(`${activeEnvVars.length} environment variable` + (activeEnvVars.length === 1 ? "" : "s"))
+        }
+      },
+    })
   },
 })
 
@@ -349,23 +359,29 @@ export const AuthLogoutCommand = cmd({
   command: "logout",
   describe: "log out from a configured provider",
   async handler() {
-    UI.empty()
-    const credentials = await Auth.all().then((x) => Object.entries(x))
-    prompts.intro("Remove credential")
-    if (credentials.length === 0) {
-      prompts.log.error("No credentials found")
-      return
-    }
-    const database = await ModelsDev.get()
-    const providerID = await prompts.select({
-      message: "Select provider",
-      options: credentials.map(([key, value]) => ({
-        label: (database[key]?.name || key) + UI.Style.TEXT_DIM + " (" + value.type + ")",
-        value: key,
-      })),
+    await Instance.provide({
+      directory: process.cwd(),
+      async fn() {
+        UI.empty()
+        const credentials = await Auth.all().then((x) => Object.entries(x))
+        prompts.intro("Remove credential")
+        if (credentials.length === 0) {
+          prompts.log.error("No credentials found")
+          return
+        }
+        const config = await Config.get().catch(() => undefined)
+        const database = await ModelsDev.get(Object.keys(config?.provider ?? {}))
+        const providerID = await prompts.select({
+          message: "Select provider",
+          options: credentials.map(([key, value]) => ({
+            label: (database[key]?.name || key) + UI.Style.TEXT_DIM + " (" + value.type + ")",
+            value: key,
+          })),
+        })
+        if (prompts.isCancel(providerID)) throw new UI.CancelledError()
+        await Auth.remove(providerID)
+        prompts.outro("Logout successful")
+      },
     })
-    if (prompts.isCancel(providerID)) throw new UI.CancelledError()
-    await Auth.remove(providerID)
-    prompts.outro("Logout successful")
   },
 })

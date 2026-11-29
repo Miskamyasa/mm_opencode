@@ -15,6 +15,7 @@ import type { LanguageModelV2 } from "@ai-sdk/provider"
 import { ProviderTransform } from "./transform"
 import { ProviderID } from "./id"
 import { ProviderSDK } from "./sdk"
+import { OPENAI_COMPATIBLE } from "./options"
 
 export namespace Provider {
   const log = Log.create({ service: "provider" })
@@ -137,7 +138,7 @@ export namespace Provider {
       api: {
         id: model.id ?? existing?.api.id ?? input.id,
         url: model.provider?.api ?? provider.api ?? existing?.api.url ?? "",
-        npm: model.provider?.npm ?? provider.npm ?? existing?.api.npm ?? "@ai-sdk/openai-compatible",
+        npm: model.provider?.npm ?? provider.npm ?? existing?.api.npm ?? OPENAI_COMPATIBLE,
       },
       status: model.status ?? existing?.status ?? "active",
       headers: mergeDeep(existing?.headers ?? {}, model.headers ?? {}),
@@ -237,10 +238,14 @@ export namespace Provider {
           existing: existingModel,
         })
       }
-      // Apply provider-level overrides to inherited models as well as explicit models.
-      for (const model of Object.values(parsed.models)) {
-        if (provider.npm && !provider.models?.[model.id]?.provider?.npm) model.api.npm = provider.npm
-        if (provider.api && !provider.models?.[model.id]?.provider?.api) model.api.url = provider.api
+      // Custom providers always use the OpenAI-compatible adapter, so catalog
+      // adapter choices must not leak into their models.
+      const custom = !ProviderID.builtin.has(providerID)
+      for (const [modelID, model] of Object.entries(parsed.models)) {
+        const npm = provider.models?.[modelID]?.provider?.npm
+        if (custom) model.api.npm = npm ?? provider.npm ?? OPENAI_COMPATIBLE
+        else if (provider.npm && !npm) model.api.npm = provider.npm
+        if (provider.api && !provider.models?.[modelID]?.provider?.api) model.api.url = provider.api
       }
       database[providerID] = parsed
     }
@@ -338,7 +343,7 @@ export namespace Provider {
       const existing = s.sdk.get(key)
       if (existing) return existing
 
-      const load = await ProviderSDK.create({ npm: model.api.npm, id: model.providerID, options })
+      const load = ProviderSDK.create({ npm: model.api.npm, id: model.providerID, options })
       s.sdk.set(key, load)
       return load
     } catch (e) {

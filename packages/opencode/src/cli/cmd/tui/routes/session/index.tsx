@@ -1100,8 +1100,7 @@ function ReasoningPart(props: { last: boolean; part: ReasoningPart; message: Ass
   const { theme, subtleSyntax } = useTheme()
   const ctx = use()
   const content = createMemo(() => {
-    // Filter out redacted reasoning chunks from OpenRouter
-    // OpenRouter sends encrypted reasoning data that appears as [REDACTED]
+    // Some providers send redacted reasoning chunks that appear as [REDACTED]
     return props.part.text.replace("[REDACTED]", "").trim()
   })
   return (

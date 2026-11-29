@@ -33,6 +33,7 @@ import { proxied } from "@/util/proxied"
 import { iife } from "@/util/iife"
 
 import { ProviderID } from "@/provider/id"
+import { ProviderOptions, OPENAI_COMPATIBLE } from "@/provider/options"
 
 export namespace Config {
   const ModelId = z.string().meta({ $ref: "https://models.dev/model-schema.json#/$defs/Model" })
@@ -954,30 +955,10 @@ export namespace Config {
           }),
         )
         .optional(),
-      options: z
-        .object({
-          enterpriseUrl: z.never().optional().describe("Copilot Enterprise support has been removed."),
-          apiKey: z.string().optional(),
-          baseURL: z.string().optional(),
-          setCacheKey: z.boolean().optional().describe("Enable promptCacheKey for this provider (default false)"),
-          timeout: z
-            .union([
-              z
-                .number()
-                .int()
-                .positive()
-                .describe(
-                  "Timeout in milliseconds for requests to this provider. Default is 300000 (5 minutes). Set to false to disable timeout.",
-                ),
-              z.literal(false).describe("Disable timeout for this provider entirely."),
-            ])
-            .optional()
-            .describe(
-              "Timeout in milliseconds for requests to this provider. Default is 300000 (5 minutes). Set to false to disable timeout.",
-            ),
-        })
-        .catchall(z.any())
-        .optional(),
+      options: ProviderOptions.extend({
+        enterpriseUrl: z.never().optional().describe("Copilot Enterprise support has been removed."),
+        setCacheKey: z.boolean().optional().describe("Enable promptCacheKey for this provider (default false)"),
+      }).optional(),
     })
     .strict()
     .meta({
@@ -1058,6 +1039,26 @@ export namespace Config {
         .describe("Agent configuration, see https://opencode.ai/docs/agents"),
       provider: z
         .record(ProviderID.schema, Provider)
+        .superRefine((providers, ctx) => {
+          for (const [id, provider] of Object.entries(providers ?? {})) {
+            if (ProviderID.builtin.has(id)) continue
+            if (provider.npm && provider.npm !== OPENAI_COMPATIBLE)
+              ctx.addIssue({
+                code: "custom",
+                path: [id, "npm"],
+                message: `Custom providers must use ${OPENAI_COMPATIBLE}.`,
+              })
+            for (const [modelID, model] of Object.entries(provider.models ?? {})) {
+              const npm = model.provider?.npm
+              if (npm && npm !== OPENAI_COMPATIBLE)
+                ctx.addIssue({
+                  code: "custom",
+                  path: [id, "models", modelID, "provider", "npm"],
+                  message: `Custom providers must use ${OPENAI_COMPATIBLE}.`,
+                })
+            }
+          }
+        })
         .optional()
         .describe("Custom provider configurations and model overrides"),
       mcp: z

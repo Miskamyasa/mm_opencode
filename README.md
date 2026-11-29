@@ -34,7 +34,7 @@ Custom OpenAI-compatible endpoints remain supported:
 }
 ```
 
-An explicitly configured provider inherits model metadata from models.dev when its ID is in the catalog. Otherwise, define its `models` in configuration. A custom provider can also use an external SDK adapter; these adapters are not bundled. Select a model with `model: "provider/model"` or the model picker.
+An explicitly configured provider inherits model metadata from models.dev when its ID is in the catalog. Otherwise, define its `models` in configuration. Custom providers must use the OpenAI-compatible API (`@ai-sdk/openai-compatible`). Select a model with `model: "provider/model"` or the model picker.
 
 ## Development
 
