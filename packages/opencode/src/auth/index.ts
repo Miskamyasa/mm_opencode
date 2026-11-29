@@ -56,6 +56,7 @@ export namespace Auth {
   }
 
   export async function set(key: string, info: Info) {
+    if (key === "opencode") throw new Error("OpenCode Zen has been removed.")
     const file = Bun.file(filepath)
     const data = await all()
     await Bun.write(file, JSON.stringify({ ...data, [key]: info }, null, 2), { mode: 0o600 })

@@ -1,5 +1,17 @@
 export * from "./gen/types.gen.js"
 
+export type Permission = {
+  id: string
+  type: string
+  pattern?: string | string[]
+  sessionID: string
+  messageID: string
+  callID?: string
+  message: string
+  metadata: Record<string, unknown>
+  time: { created: number }
+}
+
 import { createClient } from "./gen/client/client.gen.js"
 import { type Config } from "./gen/client/types.gen.js"
 import { OpencodeClient } from "./gen/sdk.gen.js"

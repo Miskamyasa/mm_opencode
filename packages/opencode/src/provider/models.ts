@@ -100,7 +100,7 @@ export namespace ModelsDev {
 
   export async function get() {
     const result = await Data()
-    return result as Record<string, Provider>
+    return Object.fromEntries(Object.entries(result as Record<string, Provider>).filter(([id]) => id !== "opencode"))
   }
 
   export async function refresh() {

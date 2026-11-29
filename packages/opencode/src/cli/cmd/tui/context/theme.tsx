@@ -2,6 +2,7 @@ import { SyntaxStyle, RGBA, type TerminalColors } from "@opentui/core"
 import path from "path"
 import { createEffect, createMemo, onMount } from "solid-js"
 import { useSync } from "@tui/context/sync"
+import { useExit } from "./exit"
 import { createSimpleContext } from "./helper"
 import aura from "./theme/aura.json" with { type: "json" }
 import ayu from "./theme/ayu.json" with { type: "json" }
@@ -280,6 +281,7 @@ export const { use: useTheme, provider: ThemeProvider } = createSimpleContext({
   name: "Theme",
   init: (props: { mode: "dark" | "light" }) => {
     const sync = useSync()
+    const exit = useExit()
     const kv = useKV()
     const [store, setStore] = createStore({
       themes: DEFAULT_THEMES,
@@ -316,13 +318,11 @@ export const { use: useTheme, provider: ThemeProvider } = createSimpleContext({
     onMount(init)
 
     function resolveSystemTheme() {
-      console.log("resolveSystemTheme")
       renderer
         .getPalette({
           size: 16,
         })
         .then((colors) => {
-          console.log(colors.palette)
           if (!colors.palette[0]) {
             if (store.active === "system") {
               setStore(
@@ -343,6 +343,7 @@ export const { use: useTheme, provider: ThemeProvider } = createSimpleContext({
             }),
           )
         })
+        .catch((error) => exit(error))
     }
 
     const renderer = useRenderer()

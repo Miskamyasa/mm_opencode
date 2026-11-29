@@ -333,7 +333,7 @@ test("handles command configuration", async () => {
   })
 })
 
-test("migrates autoshare to share field", async () => {
+test("rejects removed autoshare configuration", async () => {
   await using tmp = await tmpdir({
     init: async (dir) => {
       await Bun.write(
@@ -348,9 +348,7 @@ test("migrates autoshare to share field", async () => {
   await Instance.provide({
     directory: tmp.path,
     fn: async () => {
-      const config = await Config.get()
-      expect(config.share).toBe("auto")
-      expect(config.autoshare).toBe(true)
+      await expect(Config.get()).rejects.toMatchObject({ name: "ConfigInvalidError" })
     },
   })
 })
@@ -1012,7 +1010,7 @@ test("managed settings override user settings", async () => {
       await writeConfig(dir, {
         $schema: "https://opencode.ai/config.json",
         model: "user/model",
-        share: "auto",
+        snapshot: true,
         username: "testuser",
       })
     },
@@ -1021,7 +1019,7 @@ test("managed settings override user settings", async () => {
   await writeManagedSettings({
     $schema: "https://opencode.ai/config.json",
     model: "managed/model",
-    share: "disabled",
+    snapshot: false,
   })
 
   await Instance.provide({
@@ -1029,7 +1027,7 @@ test("managed settings override user settings", async () => {
     fn: async () => {
       const config = await Config.get()
       expect(config.model).toBe("managed/model")
-      expect(config.share).toBe("disabled")
+      expect(config.snapshot).toBe(false)
       expect(config.username).toBe("testuser")
     },
   })
@@ -1040,7 +1038,7 @@ test("managed settings override project settings", async () => {
     init: async (dir) => {
       await writeConfig(dir, {
         $schema: "https://opencode.ai/config.json",
-        autoupdate: true,
+        snapshot: true,
         disabled_providers: [],
         theme: "dark",
       })
@@ -1049,7 +1047,7 @@ test("managed settings override project settings", async () => {
 
   await writeManagedSettings({
     $schema: "https://opencode.ai/config.json",
-    autoupdate: false,
+    snapshot: false,
     disabled_providers: ["openai"],
   })
 
@@ -1057,7 +1055,7 @@ test("managed settings override project settings", async () => {
     directory: tmp.path,
     fn: async () => {
       const config = await Config.get()
-      expect(config.autoupdate).toBe(false)
+      expect(config.snapshot).toBe(false)
       expect(config.disabled_providers).toEqual(["openai"])
       expect(config.theme).toBe("dark")
     },

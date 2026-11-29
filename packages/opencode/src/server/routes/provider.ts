@@ -113,6 +113,7 @@ export const ProviderRoutes = lazy(() =>
       async (c) => {
         const providerID = c.req.valid("param").providerID
         const { method } = c.req.valid("json")
+        if (providerID === "opencode") return c.json({ error: "OpenCode Zen has been removed." }, 400)
         const result = await ProviderAuth.authorize({
           providerID,
           method,
@@ -154,6 +155,7 @@ export const ProviderRoutes = lazy(() =>
       async (c) => {
         const providerID = c.req.valid("param").providerID
         const { method, code } = c.req.valid("json")
+        if (providerID === "opencode") return c.json({ error: "OpenCode Zen has been removed." }, 400)
         await ProviderAuth.callback({
           providerID,
           method,

@@ -176,7 +176,6 @@ export default defineConfig({
         "config",
         "providers",
         "network",
-        "enterprise",
         "troubleshooting",
         "windows-wsl",
         {
@@ -201,7 +200,7 @@ export default defineConfig({
             "zh-CN": "使用",
             "zh-TW": "使用",
           },
-          items: ["tui", "cli", "web", "ide", "zen", "share", "github", "gitlab"],
+          items: ["tui", "cli", "gitlab"],
         },
 
         {
@@ -238,7 +237,6 @@ export default defineConfig({
             "permissions",
             "lsp",
             "mcp-servers",
-            "acp",
             "skills",
             "custom-tools",
           ],
@@ -266,7 +264,7 @@ export default defineConfig({
             "zh-CN": "开发",
             "zh-TW": "開發",
           },
-          items: ["sdk", "server", "plugins", "ecosystem"],
+          items: ["sdk", "plugins", "ecosystem"],
         },
       ],
       components: {

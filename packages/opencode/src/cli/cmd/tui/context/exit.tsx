@@ -1,7 +1,4 @@
-import { useRenderer } from "@opentui/solid"
 import { createSimpleContext } from "./helper"
-import { FormatError, FormatUnknownError } from "@/cli/error"
-import { win32FlushInputBuffer } from "../win32"
 type Exit = ((reason?: unknown) => Promise<void>) & {
   message: {
     set: (value?: string) => () => void
@@ -12,8 +9,7 @@ type Exit = ((reason?: unknown) => Promise<void>) & {
 
 export const { use: useExit, provider: ExitProvider } = createSimpleContext({
   name: "Exit",
-  init: (input: { onExit?: () => Promise<void> }) => {
-    const renderer = useRenderer()
+  init: (input: { onExit?: (reason?: unknown) => Promise<void> }) => {
     let message: string | undefined
     const store = {
       set: (value?: string) => {
@@ -30,20 +26,10 @@ export const { use: useExit, provider: ExitProvider } = createSimpleContext({
     }
     const exit: Exit = Object.assign(
       async (reason?: unknown) => {
-        // Reset window title before destroying renderer
-        renderer.setTerminalTitle("")
-        renderer.destroy()
-        win32FlushInputBuffer()
-        await input.onExit?.()
-        if (reason) {
-          const formatted = FormatError(reason) ?? FormatUnknownError(reason)
-          if (formatted) {
-            process.stderr.write(formatted + "\n")
-          }
-        }
+        await input.onExit?.(reason)
+        if (reason) return
         const text = store.get()
         if (text) process.stdout.write(text + "\n")
-        process.exit(0)
       },
       {
         message: store,

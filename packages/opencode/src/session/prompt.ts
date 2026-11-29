@@ -94,7 +94,7 @@ export namespace SessionPrompt {
     messageID: Identifier.schema("message").optional(),
     model: z
       .object({
-        providerID: z.string(),
+        providerID: z.string().refine((id) => id !== "opencode", "OpenCode Zen has been removed."),
         modelID: z.string(),
       })
       .optional(),
@@ -1470,7 +1470,7 @@ NOTE: At any point in time through this workflow you should feel free to ask the
     agent: z.string(),
     model: z
       .object({
-        providerID: z.string(),
+        providerID: z.string().refine((id) => id !== "opencode", "OpenCode Zen has been removed."),
         modelID: z.string(),
       })
       .optional(),
