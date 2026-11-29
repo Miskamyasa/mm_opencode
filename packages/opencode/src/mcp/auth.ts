@@ -8,6 +8,7 @@ export namespace McpAuth {
     refreshToken: z.string().optional(),
     expiresAt: z.number().optional(),
     scope: z.string().optional(),
+    issuer: z.string().optional(),
   })
   export type Tokens = z.infer<typeof Tokens>
 
@@ -16,6 +17,7 @@ export namespace McpAuth {
     clientSecret: z.string().optional(),
     clientIdIssuedAt: z.number().optional(),
     clientSecretExpiresAt: z.number().optional(),
+    issuer: z.string().optional(),
   })
   export type ClientInfo = z.infer<typeof ClientInfo>
 
