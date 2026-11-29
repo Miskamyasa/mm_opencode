@@ -61,4 +61,4 @@ Configuration fields for removed features are invalid. Remove `server`, `share`,
 
 Projects use the absolute launch directory as their identity. Launch from the same directory to see its sessions. Sessions stored under old Git-based project IDs remain on disk but do not appear in the new project list.
 
-Documentation under `packages/web/` contains upstream reference material. It can describe features removed from this fork; this README defines the supported feature scope.
+The upstream documentation website and cloud deployment infrastructure are not included in this fork.

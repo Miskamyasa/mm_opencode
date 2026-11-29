@@ -43,6 +43,5 @@ bun script/generate.ts
 - `packages/plugin/`: plugin authoring types
 - `packages/util/`: shared utilities
 - `packages/script/`: local build version metadata
-- `packages/web/`: upstream documentation reference material
 
 Follow the applicable `AGENTS.md` files. Test actual behavior and avoid mocks when possible.
