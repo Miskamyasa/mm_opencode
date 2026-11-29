@@ -183,7 +183,7 @@ When constructing the summary, try to stick to this template:
       abort: input.abort,
       sessionID: input.sessionID,
       tools: {},
-      system: [],
+      system: agent.prompt ? [agent.prompt] : [],
       messages: [
         ...MessageV2.toModelMessages(input.messages, model),
         {

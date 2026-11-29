@@ -659,7 +659,7 @@ export namespace SessionPrompt {
         agent,
         abort,
         sessionID,
-        system,
+        system: SystemPrompt.build([agent.prompt, ...system, lastUser.system]),
         messages: [
           ...MessageV2.toModelMessages(sessionMessages, model),
           ...(isLastStep
@@ -1931,7 +1931,7 @@ NOTE: At any point in time through this workflow you should feel free to ask the
     const result = await LLM.stream({
       agent,
       user: firstRealUser.info as MessageV2.User,
-      system: [],
+      system: agent.prompt ? [agent.prompt] : [],
       small: true,
       tools: {},
       model,

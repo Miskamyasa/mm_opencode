@@ -1291,6 +1291,9 @@ export type AgentConfig = {
   variant?: string
   temperature?: number
   top_p?: number
+  /**
+   * Agent instructions appended to the shared coding prompt. Utility operations use these as task instructions.
+   */
   prompt?: string
   /**
    * @deprecated Use 'permission' field instead
@@ -1422,21 +1425,31 @@ export type ProviderConfig = {
   whitelist?: Array<string>
   blacklist?: Array<string>
   options?: {
+    apiKey?: string
+    baseURL?: string
+    headers?: {
+      [key: string]: string
+    }
+    includeUsage?: boolean
+    timeout?: number | false
     /**
      * Copilot Enterprise support has been removed.
      */
     enterpriseUrl?: unknown
-    apiKey?: string
-    baseURL?: string
     /**
      * Enable promptCacheKey for this provider (default false)
      */
     setCacheKey?: boolean
-    /**
-     * Timeout in milliseconds for requests to this provider. Default is 300000 (5 minutes). Set to false to disable timeout.
-     */
-    timeout?: number | false
-    [key: string]: unknown | string | boolean | number | false | undefined
+    [key: string]:
+      | unknown
+      | string
+      | {
+          [key: string]: string
+        }
+      | boolean
+      | number
+      | false
+      | undefined
   }
 }
 
@@ -2003,6 +2016,9 @@ export type Agent = {
     providerID: string
   }
   variant?: string
+  /**
+   * Agent instructions appended to the shared coding prompt. Utility operations use these as task instructions.
+   */
   prompt?: string
   options: {
     [key: string]: unknown

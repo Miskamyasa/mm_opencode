@@ -487,9 +487,36 @@ export async function CodexAuthPlugin(input: PluginInput): Promise<Hooks> {
                 ? new URL(CODEX_API_ENDPOINT)
                 : parsed
 
+            if (typeof init?.body !== "string" || !parsed.pathname.endsWith("/responses")) {
+              return fetch(url, { ...init, headers })
+            }
+
+            // Codex uses top-level instructions instead of system/developer input messages.
+            const body = JSON.parse(init.body) as {
+              instructions?: string
+              input?: { role?: string; content?: string | { text?: string }[] }[]
+              store?: boolean
+              max_output_tokens?: number
+            }
+            const system = body.input?.filter((item) => item.role === "system" || item.role === "developer") ?? []
+            body.instructions = [
+              body.instructions,
+              ...system.flatMap((item) =>
+                typeof item.content === "string"
+                  ? [item.content]
+                  : (item.content ?? []).flatMap((part) => part.text ?? []),
+              ),
+            ]
+              .filter((item) => item?.trim())
+              .join("\n\n")
+            body.input = body.input?.filter((item) => item.role !== "system" && item.role !== "developer")
+            body.store = false
+            delete body.max_output_tokens
+
             return fetch(url, {
               ...init,
               headers,
+              body: JSON.stringify(body),
             })
           },
         }

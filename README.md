@@ -36,6 +36,51 @@ Custom OpenAI-compatible endpoints remain supported:
 
 An explicitly configured provider inherits model metadata from models.dev when its ID is in the catalog. Otherwise, define its `models` in configuration. Custom providers must use the OpenAI-compatible API (`@ai-sdk/openai-compatible`). Select a model with `model: "provider/model"` or the model picker.
 
+---
+
+## Customize instructions
+
+Add agent-specific guidance to a shared coding baseline.
+
+**Breaking change:** JSON `agent.<name>.prompt` values and agent/mode Markdown bodies now add instructions to the canonical coding base at `packages/opencode/src/session/prompt/system.txt`, rather than replacing it. All models and providers use this base; changing model selection does not switch it.
+
+Keep the existing `prompt` field: ordinary coding presets have no `append_prompt` alias or full-base override. Remove copied whole-harness instructions and keep only the agent's specialization; existing files are not migrated automatically.
+
+For example, configure a review agent in JSON:
+
+```json
+{
+  "agent": {
+    "review": {
+      "description": "Review code for correctness and security",
+      "prompt": "Review code for correctness and security. Report findings without editing files."
+    }
+  }
+}
+```
+
+The equivalent agent Markdown file (`.opencode/agents/review.md`) is shown below; legacy mode Markdown bodies have the same additive semantics.
+
+```markdown
+---
+description: Review code for correctness and security
+---
+
+Review code for correctness and security. Report findings without editing files.
+```
+
+You can also set `prompt` to `"{file:./prompts/review.txt}"`; the file reference resolves relative to the configuration file. Configuration precedence is unchanged: a later layer replaces the `prompt` value, rather than concatenating values across layers.
+
+Composition order is coding base → agent instructions → environment → project/global configured instructions → structured-output instructions, if any → current request system instructions. Plugins can still mutate the system instructions.
+
+Title generation, compaction, and agent generation use task-specific prompts without the shared coding baseline. Generated agent JSON keeps the `systemPrompt` field name, but its content is specialized instructions appended to the base, not a full operating manual.
+
+SDK serialization and authentication wrappers remain in place: Codex OAuth sends resolved, transformed instructions in `instructions`, without duplicate system/developer input. The pinned Anthropic authentication plugin is unchanged, including its identity prefix and OAuth branding replacements.
+
+Permissions, tool availability, and model capabilities are unchanged; a request to review without editing is guidance, not a read-only sandbox. A shared base does not imply identical final bytes across providers or guarantee equivalent behavior.
+
+---
+
 ## Development
 
 Use Bun 1.3.5, as declared in `package.json`. Bun 1.4.5 does not start this TUI reliably.

@@ -8889,6 +8889,7 @@
             "type": "number"
           },
           "prompt": {
+            "description": "Agent instructions appended to the shared coding prompt. Utility operations use these as task instructions.",
             "type": "string"
           },
           "tools": {
@@ -9211,22 +9212,25 @@
           "options": {
             "type": "object",
             "properties": {
-              "enterpriseUrl": {
-                "description": "Copilot Enterprise support has been removed.",
-                "not": {}
-              },
               "apiKey": {
                 "type": "string"
               },
               "baseURL": {
                 "type": "string"
               },
-              "setCacheKey": {
-                "description": "Enable promptCacheKey for this provider (default false)",
+              "headers": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "includeUsage": {
                 "type": "boolean"
               },
               "timeout": {
-                "description": "Timeout in milliseconds for requests to this provider. Default is 300000 (5 minutes). Set to false to disable timeout.",
                 "anyOf": [
                   {
                     "description": "Timeout in milliseconds for requests to this provider. Default is 300000 (5 minutes). Set to false to disable timeout.",
@@ -9240,6 +9244,14 @@
                     "const": false
                   }
                 ]
+              },
+              "enterpriseUrl": {
+                "description": "Copilot Enterprise support has been removed.",
+                "not": {}
+              },
+              "setCacheKey": {
+                "description": "Enable promptCacheKey for this provider (default false)",
+                "type": "boolean"
               }
             },
             "additionalProperties": {}
@@ -10815,6 +10827,7 @@
             "type": "string"
           },
           "prompt": {
+            "description": "Agent instructions appended to the shared coding prompt. Utility operations use these as task instructions.",
             "type": "string"
           },
           "options": {

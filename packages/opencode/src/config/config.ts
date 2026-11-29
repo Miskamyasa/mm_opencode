@@ -680,7 +680,12 @@ export namespace Config {
         .describe("Default model variant for this agent (applies only when using the agent's configured model)."),
       temperature: z.number().optional(),
       top_p: z.number().optional(),
-      prompt: z.string().optional(),
+      prompt: z
+        .string()
+        .optional()
+        .describe(
+          "Agent instructions appended to the shared coding prompt. Utility operations use these as task instructions.",
+        ),
       tools: z.record(z.string(), z.boolean()).optional().describe("@deprecated Use 'permission' field instead"),
       disable: z.boolean().optional(),
       description: z.string().optional().describe("Description of when to use the agent"),

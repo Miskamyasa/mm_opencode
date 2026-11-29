@@ -30,7 +30,7 @@ export namespace SessionSummary {
       messages: [{ role: "user", content: `The following is the text to summarize:\n<text>\n${part.text}\n</text>` }],
       abort: new AbortController().signal,
       sessionID: user.sessionID,
-      system: [],
+      system: agent.prompt ? [agent.prompt] : [],
       retries: 3,
     })
     const title = await stream.text
