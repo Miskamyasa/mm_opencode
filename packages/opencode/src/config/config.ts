@@ -35,13 +35,7 @@ import { iife } from "@/util/iife"
 import { ProviderID } from "@/provider/id"
 
 export namespace Config {
-  const ModelId = z
-    .string()
-    .refine(
-      (id) => !ProviderID.removed.has(id.split("/")[0]),
-      "This provider has been removed. Select another provider.",
-    )
-    .meta({ $ref: "https://models.dev/model-schema.json#/$defs/Model" })
+  const ModelId = z.string().meta({ $ref: "https://models.dev/model-schema.json#/$defs/Model" })
 
   const log = Log.create({ service: "config" })
 

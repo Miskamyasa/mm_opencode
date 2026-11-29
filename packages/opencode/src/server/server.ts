@@ -37,8 +37,6 @@ import { GlobalRoutes } from "./routes/global"
 // @ts-ignore This global is needed to prevent ai-sdk from logging warnings to stdout https://github.com/vercel/ai/blob/2dc67e0ef538307f21368db32d5a12345d98831b/packages/ai/src/logger/log-warnings.ts#L85
 globalThis.AI_SDK_LOG_WARNINGS = false
 
-import { ProviderID } from "@/provider/id"
-
 export namespace Server {
   const log = Log.create({ service: "server" })
 
@@ -113,7 +111,6 @@ export namespace Server {
           validator("json", Auth.Info),
           async (c) => {
             const providerID = c.req.valid("param").providerID
-            if (ProviderID.removed.has(providerID)) return c.json({ error: "This provider has been removed." }, 400)
             const info = c.req.valid("json")
             await Auth.set(providerID, info)
             return c.json(true)

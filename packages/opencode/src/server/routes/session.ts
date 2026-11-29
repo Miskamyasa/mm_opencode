@@ -17,6 +17,7 @@ import { lazy } from "../../util/lazy"
 const log = Log.create({ service: "server" })
 
 import { ProviderID } from "@/provider/id"
+import { Provider } from "@/provider/provider"
 
 export const SessionRoutes = lazy(() =>
   new Hono()
@@ -417,6 +418,7 @@ export const SessionRoutes = lazy(() =>
       async (c) => {
         const sessionID = c.req.valid("param").sessionID
         const body = c.req.valid("json")
+        await Provider.getModel(body.providerID, body.modelID)
         const session = await Session.get(sessionID)
         const msgs = await Session.messages({ sessionID })
         let currentAgent = await Agent.defaultAgent()
@@ -622,11 +624,12 @@ export const SessionRoutes = lazy(() =>
       ),
       validator("json", SessionPrompt.PromptInput.omit({ sessionID: true })),
       async (c) => {
+        const body = c.req.valid("json")
+        if (body.model) await Provider.getModel(body.model.providerID, body.model.modelID)
         c.status(200)
         c.header("Content-Type", "application/json")
         return stream(c, async (stream) => {
           const sessionID = c.req.valid("param").sessionID
-          const body = c.req.valid("json")
           const msg = await SessionPrompt.prompt({ ...body, sessionID })
           stream.write(JSON.stringify(msg))
         })
@@ -654,11 +657,12 @@ export const SessionRoutes = lazy(() =>
       ),
       validator("json", SessionPrompt.PromptInput.omit({ sessionID: true })),
       async (c) => {
+        const body = c.req.valid("json")
+        if (body.model) await Provider.getModel(body.model.providerID, body.model.modelID)
         c.status(204)
         c.header("Content-Type", "application/json")
         return stream(c, async () => {
           const sessionID = c.req.valid("param").sessionID
-          const body = c.req.valid("json")
           SessionPrompt.prompt({ ...body, sessionID })
         })
       },

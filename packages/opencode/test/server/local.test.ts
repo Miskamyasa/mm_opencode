@@ -49,7 +49,7 @@ describe("local runtime", () => {
     })
   })
 
-  test("Zen summarization rejects before changing messages", async () => {
+  test("unavailable provider summarization rejects before changing messages", async () => {
     await using tmp = await tmpdir()
     await Instance.provide({
       directory: tmp.path,
@@ -96,22 +96,19 @@ describe("local runtime", () => {
       { autoupdate: false },
       { keybinds: { session_share: "none" } },
       { keybinds: { session_unshare: "none" } },
-      { provider: { opencode: {} } },
-      { model: "opencode/gpt-5" },
-      { small_model: "opencode/gpt-5-nano" },
     ]) {
       expect(Config.Info.safeParse(config).success).toBe(false)
     }
     expect(Config.Info.safeParse({ provider: { custom: { options: { apiKey: "test" } } } }).success).toBe(true)
   })
 
-  test("internal API rejects removed configuration and Zen credentials", async () => {
+  test("internal API rejects removed configuration and unavailable providers", async () => {
     await using tmp = await tmpdir()
     await Instance.provide({
       directory: tmp.path,
       fn: async () => {
         const app = Server.App()
-        for (const config of [{ share: "auto" }, { server: {} }, { provider: { opencode: {} } }]) {
+        for (const config of [{ share: "auto" }, { server: {} }]) {
           const response = await app.request("/config", {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
@@ -124,8 +121,9 @@ describe("local runtime", () => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ type: "api", key: "removed" }),
         })
-        expect(response.status).toBe(400)
-        expect(await Auth.get("opencode")).toBeUndefined()
+        expect(response.status).toBe(200)
+        expect(await Auth.get("opencode")).toEqual({ type: "api", key: "removed" })
+        await Auth.remove("opencode")
         const session = await Session.create({})
         const prompt = await app.request(`/session/${session.id}/message`, {
           method: "POST",

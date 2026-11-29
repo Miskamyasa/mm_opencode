@@ -8,12 +8,14 @@ import { NamedError } from "@opencode-ai/util/error"
 import { Auth } from "@/auth"
 
 import { ProviderID } from "./id"
+import { Config } from "../config/config"
 
 export namespace ProviderAuth {
   const state = Instance.state(async () => {
+    const config = await Config.get()
     const methods = pipe(
       await Plugin.list(),
-      filter((x) => x.auth?.provider !== undefined && x.auth.provider !== "opencode"),
+      filter((x) => x.auth !== undefined && ProviderID.allowed(x.auth.provider, config.provider)),
       map((x) => [x.auth!.provider, x.auth!] as const),
       fromEntries(),
     )

@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test"
 import path from "path"
+import { pathToFileURL } from "node:url"
+import { BunProc } from "../../src/bun"
 import type { ModelMessage } from "ai"
 import { LLM } from "../../src/session/llm"
 import { Global } from "../../src/global"
@@ -603,6 +605,7 @@ describe("session.llm.stream", () => {
             enabled_providers: [providerID],
             provider: {
               [providerID]: {
+                npm: pathToFileURL(await BunProc.install("@ai-sdk/google", "2.0.52")).href,
                 options: {
                   apiKey: "test-google-key",
                   baseURL: `${server.url.origin}/v1beta`,

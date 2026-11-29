@@ -13,7 +13,10 @@ Log.init({ print: false })
 describe("session.prompt special characters", () => {
   test("handles filenames with # character", async () => {
     await using tmp = await tmpdir({
-      git: true,
+      config: {
+        model: "openai/gpt-4o",
+        provider: { openai: { options: { apiKey: "test-key" } } },
+      },
       init: async (dir) => {
         await Bun.write(path.join(dir, "file#name.txt"), "special content\n")
       },

@@ -1,8 +1,11 @@
 import z from "zod"
 
 export namespace ProviderID {
-  export const removed = new Set(["opencode", "github-copilot", "github-copilot-enterprise", "gitlab"])
-  export const schema = z
-    .string()
-    .refine((id) => !removed.has(id), "This provider has been removed. Select another provider.")
+  export const builtin = new Set(["openai", "anthropic", "ollama-cloud"])
+
+  export function allowed(id: string, configured?: Record<string, unknown>) {
+    return builtin.has(id) || Object.hasOwn(configured ?? {}, id)
+  }
+
+  export const schema = z.string()
 }

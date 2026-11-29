@@ -50,16 +50,9 @@ test("CLI exposes local commands without removed network options", async () => {
   for (const option of ["--attach", "--share", "--port"]) expect(help).not.toContain(option)
 })
 
-test("inline configuration reports removed fields and Zen selections", async () => {
+test("inline configuration reports removed fields", async () => {
   await using tmp = await tmpdir()
-  for (const config of [
-    { share: "disabled" },
-    { server: {} },
-    { enterprise: {} },
-    { autoupdate: false },
-    { model: "opencode/gpt-5" },
-    { provider: { opencode: {} } },
-  ]) {
+  for (const config of [{ share: "disabled" }, { server: {} }, { enterprise: {} }, { autoupdate: false }]) {
     const child = cli(tmp.path, ["debug", "config"], config)
     const [error, code] = await Promise.all([new Response(child.stderr).text(), child.exited])
     expect(code).toBe(1)

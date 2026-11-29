@@ -9,8 +9,6 @@ import { mapValues } from "remeda"
 import { errors } from "../error"
 import { lazy } from "../../util/lazy"
 
-import { ProviderID } from "@/provider/id"
-
 export const ProviderRoutes = lazy(() =>
   new Hono()
     .get(
@@ -41,7 +39,7 @@ export const ProviderRoutes = lazy(() =>
         const disabled = new Set(config.disabled_providers ?? [])
         const enabled = config.enabled_providers ? new Set(config.enabled_providers) : undefined
 
-        const allProviders = await ModelsDev.get()
+        const allProviders = await ModelsDev.get(Object.keys(config.provider ?? {}))
         const filteredProviders: Record<string, (typeof allProviders)[string]> = {}
         for (const [key, value] of Object.entries(allProviders)) {
           if ((enabled ? enabled.has(key) : true) && !disabled.has(key)) {
@@ -115,7 +113,8 @@ export const ProviderRoutes = lazy(() =>
       async (c) => {
         const providerID = c.req.valid("param").providerID
         const { method } = c.req.valid("json")
-        if (ProviderID.removed.has(providerID)) return c.json({ error: "This provider has been removed." }, 400)
+        if (!(await ProviderAuth.methods())[providerID])
+          return c.json({ error: "Provider authentication is not available." }, 400)
         const result = await ProviderAuth.authorize({
           providerID,
           method,
@@ -157,7 +156,8 @@ export const ProviderRoutes = lazy(() =>
       async (c) => {
         const providerID = c.req.valid("param").providerID
         const { method, code } = c.req.valid("json")
-        if (ProviderID.removed.has(providerID)) return c.json({ error: "This provider has been removed." }, 400)
+        if (!(await ProviderAuth.methods())[providerID])
+          return c.json({ error: "Provider authentication is not available." }, 400)
         await ProviderAuth.callback({
           providerID,
           method,

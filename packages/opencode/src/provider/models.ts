@@ -6,10 +6,6 @@ import { Installation } from "../installation"
 import { Flag } from "../flag/flag"
 import { lazy } from "@/util/lazy"
 
-// Try to import bundled snapshot (generated at build time)
-// Falls back to undefined in dev mode when snapshot doesn't exist
-/* @ts-ignore */
-
 import { ProviderID } from "./id"
 
 export namespace ModelsDev {
@@ -100,11 +96,10 @@ export namespace ModelsDev {
     return JSON.parse(json)
   })
 
-  export async function get() {
+  export async function get(configured: string[] = []) {
     const result = await Data()
-    return Object.fromEntries(
-      Object.entries(result as Record<string, Provider>).filter(([id]) => !ProviderID.removed.has(id)),
-    )
+    const ids = new Set([...ProviderID.builtin, ...configured])
+    return Object.fromEntries(Object.entries(result as Record<string, Provider>).filter(([id]) => ids.has(id)))
   }
 
   export async function refresh() {

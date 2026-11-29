@@ -15,9 +15,9 @@ import { Clipboard } from "@tui/util/clipboard"
 import { useToast } from "../ui/toast"
 
 const PROVIDER_PRIORITY: Record<string, number> = {
-  anthropic: 1,
-  openai: 3,
-  google: 4,
+  openai: 1,
+  anthropic: 2,
+  "ollama-cloud": 3,
 }
 
 export function createDialogProviderOptions() {
